@@ -26,6 +26,7 @@ enum custom_keycode_handlers {
   CK_CTLG_HANDLER,
   CK_TGL_SHIFT_HANDLER,
   CK_MOUSE_MOVER_HANDLER,
+  CK_CTLY_HANDLER,
   // String handlers
   CK_UNBS_HANDLER,
   CK_LOGS_HANDLER,
@@ -67,6 +68,7 @@ enum custom_keycode_handlers {
 #define CK_MUTS CK(CK_MUTS_HANDLER)
 #define CK_MUT CK(CK_MUT_HANDLER)
 #define CK_CTLG CK(CK_CTLG_HANDLER)
+#define CK_CTLY CK(CK_CTLY_HANDLER)
 #define CK_TGSH CK(CK_TGL_SHIFT_HANDLER)
 #define CK_MOUSE_MOVER CK(CK_MOUSE_MOVER_HANDLER)
 
@@ -253,7 +255,7 @@ bool leep_process_record_user(uint16_t keycode, keyrecord_t* record);
 #define LK_CTRL_E KC_END
 #define LK_CTRL_R CL(R)
 #define LK_CTRL_T CL(T)
-#define LK_CTRL_Y CL(Y)
+#define LK_CTRL_Y CK_CTLY
 #define LK_CTRL_U CK_TABB
 #define LK_CTRL_I CL(I)
 #define LK_CTRL_O CK_TABF

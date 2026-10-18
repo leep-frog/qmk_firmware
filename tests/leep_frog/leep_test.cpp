@@ -3000,6 +3000,67 @@ TEST_F(LeepFrog, KillLine_ShiftMode_RunsKillAndYank) {
     CONFIRM_RESET();
 }
 
+/*******************
+* Ctrl+y key tests *
+*******************/
+
+TEST_F(LeepFrog, CtrlY_ShiftMode_PastesAndExitsShiftMode) {
+    TestDriver driver;
+    InSequence s;
+
+    uint16_t ck_ctly = CK_CTLY;
+    LEEP_KEY_ROW(0, 3,
+      ck_ctly,
+      KC_A,
+      ck_test
+    )
+
+    EXPECT_REPORT(driver, (KC_RSFT));
+    ToggleShift();
+    VERIFY_AND_CLEAR(driver);
+
+    k_ck_ctly.press();
+    // Shift mode is turned off (releasing RSFT)
+    EXPECT_EMPTY_REPORT(driver);
+    // paste
+    EXPECT_REPORT(driver, (KC_RSFT));
+    EXPECT_REPORT(driver, (KC_RSFT, KC_INSERT));
+    EXPECT_REPORT(driver, (KC_RSFT));
+    EXPECT_EMPTY_REPORT(driver);
+    RUN_ONE_SCAN_LOOP();
+    EXPECT_FALSE(IsShiftToggled());
+
+    k_ck_ctly.release();
+    EXPECT_NO_REPORT(driver);
+    RUN_ONE_SCAN_LOOP();
+
+    CONFIRM_RESET();
+}
+
+TEST_F(LeepFrog, CtrlY_NotShiftMode_SendsCtrlY) {
+    TestDriver driver;
+    InSequence s;
+
+    uint16_t ck_ctly = CK_CTLY;
+    LEEP_KEY_ROW(0, 3,
+      ck_ctly,
+      KC_A,
+      ck_test
+    )
+
+    k_ck_ctly.press();
+    EXPECT_REPORT(driver, (KC_RCTL));
+    EXPECT_REPORT(driver, (KC_RCTL, KC_Y));
+    RUN_ONE_SCAN_LOOP();
+
+    k_ck_ctly.release();
+    EXPECT_REPORT(driver, (KC_RCTL));
+    EXPECT_EMPTY_REPORT(driver);
+    RUN_ONE_SCAN_LOOP();
+
+    CONFIRM_RESET();
+}
+
 /********************
 * Alt feature tests *
 *********************/

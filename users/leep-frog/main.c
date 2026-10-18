@@ -328,6 +328,25 @@ bool CtrlWHandler(keyrecord_t* record, custom_keycode_value_t *_) {
   return false;
 }
 
+static bool ctrl_y_registered = false;
+
+// Pastes (and exits shift mode) if in shift mode, otherwise acts as a regular ctrl+y.
+bool CtrlYHandler(keyrecord_t* record, custom_keycode_value_t *_) {
+  if (record->event.pressed) {
+    if (IsShiftToggled()) {
+      UnsetShift();
+      SEND_STRING(SS_PASTE);
+    } else {
+      ctrl_y_registered = true;
+      register_code16(RCTL(KC_Y));
+    }
+  } else if (ctrl_y_registered) {
+    ctrl_y_registered = false;
+    unregister_code16(RCTL(KC_Y));
+  }
+  return false;
+}
+
 bool _universal_backspace(keyrecord_t *record, custom_keycode_value_t *_) {
     if (record->event.pressed) {
       register_code16(C(KC_BSPC));
@@ -367,6 +386,7 @@ const custom_keycode_handler_t PROGMEM custom_keycode_handlers[] = {
   [CK_CTLG_HANDLER] = CK_HANDLER_FN(_ctrl_g_new),
   [CK_UNBS_HANDLER] = CK_HANDLER_FN(_universal_backspace),
   [CK_MOUSE_MOVER_HANDLER] = CK_HANDLER_FN(LeepMouse_Handler),
+  [CK_CTLY_HANDLER] = CK_HANDLER_FN(CtrlYHandler),
   // String handlers
   [CK_LOGS_HANDLER] = CK_HANDLER_STRING(SS_TAP(X_ENTER) " | sort @timestamp ascy"),
   [URL_PST_HANDLER] = CK_HANDLER_STRING(NEW_TAB_STRING() SS_RSFT(SS_TAP(X_INSERT)) SS_TAP(X_ENTER)),
@@ -572,6 +592,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
       // shift mode itself and handles turning it off, so unsetting it here
       // first would make that check always see shift mode as already off.
       case CK_KILL:
+      // Same for ctrl+y, which pastes and exits shift mode itself.
+      case CK_CTLY:
       // Don't untoggle for these layer changes
       case TO_CTRL:
       case TO_ALT:
