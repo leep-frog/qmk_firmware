@@ -330,12 +330,12 @@ bool CtrlWHandler(keyrecord_t* record, custom_keycode_value_t *_) {
 
 static bool ctrl_y_registered = false;
 
-// Pastes (and exits shift mode) if in shift mode, otherwise acts as a regular ctrl+y.
+// Pastes, presses right (and exits shift mode) if in shift mode, otherwise acts as a regular ctrl+y.
 bool CtrlYHandler(keyrecord_t* record, custom_keycode_value_t *_) {
   if (record->event.pressed) {
     if (IsShiftToggled()) {
       UnsetShift();
-      SEND_STRING(SS_PASTE);
+      SEND_STRING(SS_PASTE SS_TAP(X_RIGHT));
     } else {
       ctrl_y_registered = true;
       register_code16(RCTL(KC_Y));

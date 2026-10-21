@@ -3027,6 +3027,9 @@ TEST_F(LeepFrog, CtrlY_ShiftMode_PastesAndExitsShiftMode) {
     EXPECT_REPORT(driver, (KC_RSFT, KC_INSERT));
     EXPECT_REPORT(driver, (KC_RSFT));
     EXPECT_EMPTY_REPORT(driver);
+    // right arrow
+    EXPECT_REPORT(driver, (KC_RIGHT));
+    EXPECT_EMPTY_REPORT(driver);
     RUN_ONE_SCAN_LOOP();
     EXPECT_FALSE(IsShiftToggled());
 
