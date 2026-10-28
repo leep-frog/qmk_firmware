@@ -75,12 +75,21 @@ pin_t    encoder_pins_a[1] = ENCODER_A_PINS;
 pin_t    encoder_pins_b[1] = ENCODER_B_PINS;
 bool     debug_encoder     = false;
 
+// Added specifically by leep-frog
+__attribute__((weak)) bool transpose_scrolling(void) {
+    return false;
+}
+
 bool encoder_update_kb(uint8_t index, bool clockwise) {
     if (!encoder_update_user(index, clockwise)) {
         return false;
     }
 #    ifdef MOUSEKEY_ENABLE
-    tap_code(clockwise ? MS_WHLU : MS_WHLD);
+    if (transpose_scrolling()) {
+        tap_code(clockwise ? MS_WHLL : MS_WHLR);
+    } else {
+        tap_code(clockwise ? MS_WHLU : MS_WHLD);
+    }
 #    else
     report_mouse_t mouse_report = pointing_device_get_report();
     mouse_report.v              = clockwise ? 1 : -1;
