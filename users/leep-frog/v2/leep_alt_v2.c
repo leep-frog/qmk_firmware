@@ -1,6 +1,7 @@
 #pragma once
 
 #include "leep_alt_v2.h"
+#include "leep_alt_delay_v2.h"
 #include "leep_layers_v2.h"
 #include "keymap_introspection.h"
 
@@ -22,6 +23,10 @@ void _start_alt_tab_mode(void) {
   if (!alt_tab_mode_active) {
     alt_tab_mode_active = true;
     register_code16(KC_RALT);
+    // KC_RALT is a plain modifier keycode, so register_code16's alt delay
+    // (see leep_alt_delay_v2.c) doesn't apply. Pause here so Alt is observed
+    // before the first Tab arrives.
+    wait_ms(LEEP_ALT_KEYCODE_DELAY_MS);
   }
 }
 
