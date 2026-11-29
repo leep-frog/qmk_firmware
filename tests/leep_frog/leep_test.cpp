@@ -3710,6 +3710,49 @@ TEST_F(LeepFrog, AltKeycodeDelay_RegisterCode16IsDelayed) {
   VERIFY_AND_CLEAR(driver);
 }
 
+// Alt-tab mode registers KC_RALT (a plain modifier keycode) on its own, so it
+// needs its own delay before the first tab (users/leep-frog/v2/leep_alt_v2.c).
+TEST_F(LeepFrog, AltKeycodeDelay_AltTabModeDelaysFirstTabOnly) {
+  TestDriver driver;
+  InSequence s;
+  const uint16_t ck_atb = CK_ATB;
+  LEEP_KEY_ROW(0, 3, ck_atb, KC_A, ck_test)
+
+  // First press starts alt-tab mode, so the tab is delayed.
+  uint32_t start_time = timer_read32();
+  k_ck_atb.press();
+  EXPECT_REPORT(driver, (KC_RALT));
+  EXPECT_REPORT(driver, (KC_RALT, KC_TAB));
+  RUN_ONE_SCAN_LOOP();
+  EXPECT_GE(timer_elapsed32(start_time), (uint32_t)EXPECTED_LEEP_ALT_KEYCODE_DELAY_MS);
+
+  k_ck_atb.release();
+  EXPECT_REPORT(driver, (KC_RALT));
+  RUN_ONE_SCAN_LOOP();
+
+  // Alt is already held, so subsequent tabs are not delayed.
+  start_time = timer_read32();
+  k_ck_atb.press();
+  EXPECT_REPORT(driver, (KC_RALT, KC_TAB));
+  RUN_ONE_SCAN_LOOP();
+  EXPECT_LT(timer_elapsed32(start_time), (uint32_t)EXPECTED_LEEP_ALT_KEYCODE_DELAY_MS);
+
+  k_ck_atb.release();
+  EXPECT_REPORT(driver, (KC_RALT));
+  RUN_ONE_SCAN_LOOP();
+
+  // Pressing any other key ends alt-tab mode.
+  k_KC_A.press();
+  EXPECT_EMPTY_REPORT(driver);
+  RUN_ONE_SCAN_LOOP();
+
+  k_KC_A.release();
+  EXPECT_NO_REPORT(driver);
+  RUN_ONE_SCAN_LOOP();
+
+  CONFIRM_RESET();
+}
+
 /***************
 * Emoji layer *
 ***************/
