@@ -3882,6 +3882,24 @@ INSTANTIATE_TEST_CASE_P(
   )
 );
 
+/*****************
+* Tapping terms *
+*****************/
+
+// get_tapping_term receives keycodes (e.g. TD(TDK_...)), not tap dance indices,
+// so make sure each per-key override actually matches its key.
+TEST_F(LeepFrog, TappingTerm_PerKeyOverrides) {
+    keyrecord_t record = {};
+
+    EXPECT_EQ(get_tapping_term(CK_MDPS, &record), TAPPING_TERM + 50);
+    EXPECT_EQ(get_tapping_term(TO_EMOJI, &record), TAPPING_TERM + 100);
+    EXPECT_EQ(get_tapping_term(TD_A, &record), TAPPING_TERM + 30);
+
+    // Keys without an override use the default.
+    EXPECT_EQ(get_tapping_term(KC_A, &record), TAPPING_TERM);
+    EXPECT_EQ(get_tapping_term(KC_E, &record), TAPPING_TERM);
+}
+
 // A slow tap (held past the default TAPPING_TERM, but within the emoji key's
 // longer term) should still activate the one-shot emoji layer.
 TEST_F(LeepFrog, EmojiLayer_SlowTapIsOneShot) {
