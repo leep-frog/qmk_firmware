@@ -23,6 +23,7 @@
 #include "leep_scroll.c"
 #include "leep_alt.c"
 #include "leep_layers.c"
+#include "leep_wheel.c"
 #include "leep_tap_dance.c"
 
 
