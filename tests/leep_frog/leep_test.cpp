@@ -3876,7 +3876,59 @@ INSTANTIATE_TEST_CASE_P(
   ::testing::Values(
     // Press the next key right away (interrupts the tap dance)
     0,
-    // Press the next key after the tap dance times out
-    TAPPING_TERM + 1
+    // Press the next key after the tap dance times out (the emoji key has a
+    // longer tapping term; see get_tapping_term)
+    TAPPING_TERM + 101
   )
 );
+
+// A slow tap (held past the default TAPPING_TERM, but within the emoji key's
+// longer term) should still activate the one-shot emoji layer.
+TEST_F(LeepFrog, EmojiLayer_SlowTapIsOneShot) {
+    TestDriver driver;
+    InSequence s;
+
+    uint16_t to_emoji = TO_EMOJI;
+    LEEP_KEY_ROW(0, 3,
+      to_emoji,
+      KC_A,
+      ck_test
+    )
+
+    LEEP_KEY_ROW(LR_EMOJI, 3,
+      TK_0,
+      KC_B,
+      TK_1
+    )
+
+    k_to_emoji.press();
+    EXPECT_NO_REPORT(driver);
+    RUN_ONE_SCAN_LOOP();
+
+    IDLE_FOR_AND_EXPECT_NOTHING(TAPPING_TERM + 50);
+
+    k_to_emoji.release();
+    EXPECT_NO_REPORT(driver);
+    RUN_ONE_SCAN_LOOP();
+
+    // Next key is in the emoji layer
+    k_KC_A.press();
+    EXPECT_REPORT(driver, (KC_B));
+    RUN_ONE_SCAN_LOOP();
+
+    k_KC_A.release();
+    EXPECT_EMPTY_REPORT(driver);
+    RUN_ONE_SCAN_LOOP();
+    EXPECT_FALSE(IS_LAYER_ON(LR_EMOJI));
+
+    // Following key is back in the base layer
+    k_KC_A.press();
+    EXPECT_REPORT(driver, (KC_A));
+    RUN_ONE_SCAN_LOOP();
+
+    k_KC_A.release();
+    EXPECT_EMPTY_REPORT(driver);
+    RUN_ONE_SCAN_LOOP();
+
+    CONFIRM_RESET();
+}

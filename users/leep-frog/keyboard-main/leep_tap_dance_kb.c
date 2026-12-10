@@ -504,6 +504,13 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
             return TAPPING_TERM + 30;
         case TDK_MARKDOWN_PASTE:
             return TAPPING_TERM + 50;
+        // Thumb taps on the emoji key can run past TAPPING_TERM. When that happens
+        // (and no other key is pressed), the key acts as a hold, so the one-shot
+        // layer never activates and the next key is typed in the base layer.
+        // Holding while pressing another key still activates the layer right away
+        // (the interrupt ends the dance), so the longer term costs nothing.
+        case TO_EMOJI:
+            return TAPPING_TERM + 100;
         case CK_MCR1:
         case CK_MCR2:
             // If not recording give extra time to double tap to start recording.
