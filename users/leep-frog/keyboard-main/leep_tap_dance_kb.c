@@ -502,7 +502,7 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
         // Some functions I hold for a bit longer, which causes annoying behavior mid-typing
         case TD_A:
             return TAPPING_TERM + 30;
-        case TDK_MARKDOWN_PASTE:
+        case CK_MDPS:
             return TAPPING_TERM + 50;
         // Thumb taps on the emoji key can run past TAPPING_TERM. When that happens
         // (and no other key is pressed), the key acts as a hold, so the one-shot
