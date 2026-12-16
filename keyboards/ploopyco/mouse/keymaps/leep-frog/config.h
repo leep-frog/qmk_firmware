@@ -15,6 +15,11 @@
 #define MS_ACL1 KC_ACL1
 #define MS_ACL2 KC_ACL2
 
+// Mouse DPI. The stored setting (EEPROM) is an index into PLOOPY_DPI_OPTIONS, and
+// PLOOPY_DPI_DEFAULT is the index used when nothing is stored yet.
+#define PLOOPY_DPI_OPTIONS { 1200, 1600, 2400 }
+#define PLOOPY_DPI_DEFAULT 1
+
 // How long it takes for a tap to become a hold. Primarily added because
 // Shift-combinations were too quick and causing a parentheses to be added.
 #ifdef TAPPING_TERM
